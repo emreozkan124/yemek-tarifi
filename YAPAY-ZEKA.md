@@ -1,24 +1,5 @@
-# Yapay Zekâ Kullanım Günlüğü
-
-Bu projede yapay zekâ araçlarını kullanmanız serbesttir. Bu dosya, onları
-**nasıl** kullandığınızı gösterir: ne istediniz, ne aldınız, neyi kabul
-ettiniz, neyi düzelttiniz ya da reddettiniz ve doğru olduğundan nasıl emin
-oldunuz.
-
-İyi bir kayıt kısa ve dürüsttür. "Hepsini yapay zekâ yazdı, çalıştı" bir
-kayıt değildir; "testim kırıldı, nedeni şuydu, şöyle düzelttim" bir
-kayıttır. **Reddettiğiniz ya da düzelttiğiniz öneriler, kabul ettiklerinizden
-daha değerlidir.**
-
-Her önemli adımda (yeni bir servis, bir hata, bir tasarım kararı) tabloya
-bir satır ekleyin. Commit'lerinizle aynı gün yazın; sonradan hatırlamak zordur.
-
-| Tarih | Araç | Ne istedim | Ne aldım | Ne yaptım: kabul / düzelttim / reddettim, neden | Nasıl doğruladım |
-| ----- | ---- | ---------- | -------- | ----------------------------------------------- | ---------------- |
-
-
-## Değişiklik isteği
-
-Son teslimden sonra reponuza bir **issue** açılacak ve sizden bir değişiklik
-istenecek. O değişikliği yaparken kullandığınız yapay zekâ adımlarını da bu
-tabloya ekleyin ve pull request açıklamasında bu bölüme bağlantı verin.
+| Tarih | Araç | Ne istedim? | Ne aldım? | Neyi kullandım ve neden? | Nasıl doğruladım? |
+| --- | --- | --- | --- | --- | --- |
+| 09.12.2026 | ChatGPT | Elimdeki malzemelere göre tarif öneren bir konsol uygulamasının ilk sürümünü hazırlamasını istedim. | `Tarif` ve `Malzeme` kayıtlarını, eşleştirme servisini ve konsol menüsünü hazırladı. | Eşleştirme kuralını `Cekirdek` projesindeki serviste kullandım. Menü girdiyi alıp sonucu gösteriyor. İlk sürümde malzeme adına göre eşleştirme yaptım. Gram ve adet hesabını sonraya bıraktım. | ChatGPT çalışma ortamında dört proje hatasız ve uyarısız derlendi. Konsolda `yumurta, tuz` girildiğinde Omlet listelendi. Yalnızca `yumurta` girildiğinde tarif bulunamadı. |
+| 09.12.2026 | ChatGPT | Tarif eşleştirme kuralı için beş birim testi yazmasını istedim. | Tam eşleşme, eksik malzeme, boş liste, fazladan malzeme ve büyük harfli giriş için beş test hazırladı. | Şablondaki testleri koruyup beş yeni testi ayrı bir dosyada kullandım. | Kendi bilgisayarımda `dotnet test` çalıştırdım. Beş yeni test dahil toplam 10 test geçti. |
+| 09.12.2026 | ChatGPT | Dosyaları doğru GitHub reposuna gönderirken adım adım destek istedim. | İlk klasördeki `git status` çıktısının proje dışındaki dosyaları da gösterdiğini fark etti. Repoyu ayrı bir klasöre klonlamamı ve sadece değişen sekiz proje dosyasını taşımamı önerdi. | GitHub repomu ayrı bir klasöre klonladım. Yalnızca proje dosyalarını bu klasöre kopyalayıp commit ettim ve `main` dalına gönderdim. | GitHub’da `22ca8b1` commit’inin `main` dalında göründüğünü ve Actions kontrolünün yeşil tik aldığını gördüm. |
