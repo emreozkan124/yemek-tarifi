@@ -1,8 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
-  
-
-  <ItemGroup>
+<ItemGroup>
     <ProjectReference Include="..\Cekirdek\Cekirdek.csproj" />
   </ItemGroup>
 
