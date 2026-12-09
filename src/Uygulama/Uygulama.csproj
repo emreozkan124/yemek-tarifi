@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Konsol uygulaması: servisleri DI kabına kaydeder, menüyü çalıştırır. -->
+ 
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
