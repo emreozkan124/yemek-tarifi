@@ -6,15 +6,13 @@ using Microsoft.Extensions.Options;
 
 namespace Altyapi;
 
-// IDepo<T>'nin dosya sürümü: her tip kendi JSON dosyasında durur
-// (Rezervasyon → veri/Rezervasyon.json). Kayıt tipleriniz record olursa
-// System.Text.Json onları kurucularıyla okur.
+
 public sealed class JsonDepo<T> : IDepo<T>
 {
     private static readonly JsonSerializerOptions Secenekler = new()
     {
         WriteIndented = true,
-        // Türkçe karakterler dosyada ı gibi değil, ı olarak dursun
+        
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
