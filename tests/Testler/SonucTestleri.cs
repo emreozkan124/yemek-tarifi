@@ -2,8 +2,7 @@ using Cekirdek;
 
 namespace Testler;
 
-// Şablonla gelen örnek testler. Kendi testlerinizi bu klasöre, sınadığınız
-// sınıfın adıyla ayrı dosyalara yazın (ör. RezervasyonServisiTestleri.cs).
+
 public class SonucTestleri
 {
     [Fact]
@@ -12,7 +11,7 @@ public class SonucTestleri
         Sonuc<int> a = new Basarili<int>(5);
         Sonuc<int> b = new Basarili<int>(5);
 
-        Assert.Equal(a, b);   // record: değer eşitliği
+        Assert.Equal(a, b);  
     }
 
     [Fact]
