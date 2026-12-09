@@ -1,5 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-<ItemGroup>
+
+  <!-- Çekirdeğin arayüzlerini gerçek dünyaya bağlar: dosya, saat, ağ...
+       Çekirdeğe başvurur; çekirdek bu projeye BAŞVURMAZ.
+       ILogger<T> ve IOptions<T> paketleri Cekirdek üzerinden gelir. -->
+
+  <ItemGroup>
     <ProjectReference Include="..\Cekirdek\Cekirdek.csproj" />
   </ItemGroup>
 

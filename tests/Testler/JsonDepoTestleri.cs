@@ -4,7 +4,8 @@ using Microsoft.Extensions.Options;
 
 namespace Testler;
 
-
+// Dosyaya yazan bir sınıfı sınamak: her test kendi geçici klasörünü kullanır
+// ve iş bitince siler. Gerçek "veri" klasörünüze dokunulmaz.
 public sealed class JsonDepoTestleri : IDisposable
 {
     private readonly string _klasor =
