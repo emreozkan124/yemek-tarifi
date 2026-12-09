@@ -1,44 +1,56 @@
+using Cekirdek;
 using Microsoft.Extensions.Logging;
 
 namespace Uygulama;
 
-// Konsol menüsü. Yalnızca kullanıcıyla konuşur: girdiyi okur, servisi
-// çağırır, sonucu yazar. İş kuralı BURADA DEĞİL, Cekirdek'teki servislerde
-// durur; böylece kurallar konsol olmadan test edilebilir.
-//
-// TODO: Kendi servislerinizi kurucuya parametre olarak ekleyin; DI kabı
-// onları kendisi verir. Örnek:
-//   public sealed class Menu(RezervasyonServisi rezervasyonlar, ILogger<Menu> gunluk)
-public sealed class Menu(ILogger<Menu> gunluk)
+public sealed class Menu(TarifServisi tarifServisi, ILogger<Menu> gunluk)
 {
-    public async Task CalistirAsync(CancellationToken iptal)
+    public void Calistir(CancellationToken iptal)
     {
         gunluk.LogInformation("Uygulama başladı");
 
         while (!iptal.IsCancellationRequested)
         {
             Console.WriteLine();
-            Console.WriteLine("1) (TODO: ilk menü maddeniz)");
+            Console.WriteLine("1) Elimdeki malzemelerle yapılabilecek tarifleri göster");
             Console.WriteLine("0) Çıkış");
             Console.Write("Seçiminiz: ");
 
-            string? secim = Console.ReadLine();
-            if (secim is null or "0")   // null: girdi akışı kapandı
+            string? secim = Console.ReadLine()?.Trim();
+            if (secim is null or "0")
                 break;
 
-            switch (secim.Trim())
+            switch (secim)
             {
-                // TODO: case "1": await rezervasyonlar.ListeleAsync(iptal); ...
+                case "1":
+                    TarifleriGoster();
+                    break;
                 default:
                     Console.WriteLine("Geçersiz seçim.");
                     break;
             }
-
-            // Servis çağrılarınız await ile yapılacağı için metot async.
-            // Kendi maddelerinizi ekleyince bu satırı silin.
-            await Task.CompletedTask;
         }
 
         gunluk.LogInformation("Uygulama kapanıyor");
+    }
+
+    private void TarifleriGoster()
+    {
+        Console.Write("Malzemeleri virgülle ayırarak yazın: ");
+        string? girdi = Console.ReadLine();
+        if (girdi is null)
+            return;
+
+        string[] malzemeler = girdi.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        IReadOnlyList<Tarif> tarifler = tarifServisi.YapilabilirTarifleriBul(malzemeler);
+
+        if (tarifler.Count == 0)
+        {
+            Console.WriteLine("Bu malzemelerle yapılabilecek tarif bulunamadı.");
+            return;
+        }
+
+        foreach (Tarif tarif in tarifler)
+            Console.WriteLine(tarif.Ad);
     }
 }

@@ -1,54 +1,27 @@
-<!--
-  BU DOSYA BİR TASLAKTIR. Köşeli parantez < > içindeki her yeri kendi
-  projenize göre doldurun, bu yorum bloğunu silin.
-  Rozetteki <kullanici> ve <repo> kısımlarını kendi GitHub adresinizle
-  değiştirin; rozet testlerinizin son durumunu gösterir.
--->
+# Yemek Tarifi ve Malzeme
 
-# <Proje adı>
+Elindeki malzemelere göre yapabileceğin yemekleri gösteren bir C# konsol uygulaması. Ara teslim sürümünde omlet ve peynirli tost olmak üzere iki örnek tarif var. Bir tarifin önerilmesi için gereken tüm malzemelerin listede bulunması yeterli.
 
-![Testler](https://github.com/<kullanici>/<repo>/actions/workflows/test.yml/badge.svg)
-
-<İki üç cümle: bu uygulama ne yapar, kimin işine yarar?>
-
-**Alan:** <seçtiğiniz alan> · **Geliştiren:** <adınız ya da GitHub kullanıcı adınız>
-
-İleri Programlama I (C# · .NET 10) dersinin dönem projesi olarak geliştirildi.
+İleri Programlama I (C# · .NET 10) dönem projesi.
 
 ## Çalıştırma
 
-.NET 10 SDK gerekir (`dotnet --version`).
-
-```
-dotnet run --project src/Uygulama
-```
-
-Testler:
+.NET 10 SDK gerekir. Proje klasöründe aşağıdaki komutları çalıştır.
 
 ```
 dotnet test
+dotnet run --project src/Uygulama
 ```
 
-## Örnek kullanım
+Menüde `1` seçip `yumurta, tuz` yazdığında Omlet listelenir. `0` uygulamayı kapatır.
 
-<Uygulamanın bir çalıştırmasının konsol çıktısını buraya yapıştırın.>
+## Proje yapısı
 
-```
-<konsol çıktısı>
-```
+| Proje | Görevi |
+| --- | --- |
+| `Cekirdek` | Tarif ve malzeme kayıtları ile eşleştirme kuralı |
+| `Altyapi` | Şablondaki JSON dosya deposu |
+| `Uygulama` | Konsol menüsü ve bağımlılık kayıtları |
+| `Testler` | Şablon testleri ve tarif eşleştirme testleri |
 
-## Mimari
-
-| Proje | Sorumluluk |
-| ----- | ---------- |
-| `src/Cekirdek` | <Kayıtlarınız, servisleriniz, olaylarınız> |
-| `src/Altyapi` | JSON dosya deposu <ve eklediğiniz başka şeyler> |
-| `src/Uygulama` | Konsol menüsü, DI kayıtları, `appsettings.json` |
-| `tests/Testler` | xUnit testleri |
-
-<Bir iki paragraf: hangi servis neyi yapıyor, başarısızlıkları nasıl
-ele aldınız (istisna, Try kalıbı, Sonuc<T>), neden?>
-
-## Yapay zekâ kullanımı
-
-Bu projede yapay zekâ araçlarını nasıl kullandığım [`YAPAY-ZEKA.md`](YAPAY-ZEKA.md) dosyasında.
+Yapay zekâ kullanım kaydı [YAPAY-ZEKA.md](YAPAY-ZEKA.md) dosyasında yer alır.

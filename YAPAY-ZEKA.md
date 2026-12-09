@@ -15,7 +15,7 @@ bir satır ekleyin. Commit'lerinizle aynı gün yazın; sonradan hatırlamak zor
 
 | Tarih | Araç | Ne istedim | Ne aldım | Ne yaptım: kabul / düzelttim / reddettim, neden | Nasıl doğruladım |
 | ----- | ---- | ---------- | -------- | ----------------------------------------------- | ---------------- |
-| <gg.aa> | <araç adı> | <kısa özet> | <kısa özet> | <kısa açıklama> | <test, çalıştırma, belge> |
+
 
 ## Değişiklik isteği
 
