@@ -1,27 +1,42 @@
 # Yemek Tarifi ve Malzeme
 
-Elindeki malzemelere göre yapabileceğin yemekleri gösteren bir C# konsol uygulaması. Ara teslim sürümünde omlet ve peynirli tost olmak üzere iki örnek tarif var. Bir tarifin önerilmesi için gereken tüm malzemelerin listede bulunması yeterli.
+Elindeki malzemelerle yapabileceğin yemekleri gösteren C# konsol uygulaması. Malzemeleri kayıt altına alabilir, bu malzemelerden bir tarif oluşturabilir ve tariflerin hangi malzemeleri kullandığını görebilirsin.
+
+**Alan** — Yemek Tarifi ve Malzeme  
+**Geliştiren** — emreozkan124
 
 İleri Programlama I (C# · .NET 10) dönem projesi.
 
 ## Çalıştırma
 
-.NET 10 SDK gerekir. Proje klasöründe aşağıdaki komutları çalıştır.
+.NET 10 SDK ile proje klasöründe aşağıdaki komutları çalıştır.
 
-```
+```powershell
+dotnet build
 dotnet test
 dotnet run --project src/Uygulama
 ```
 
-Menüde `1` seçip `yumurta, tuz` yazdığında Omlet listelenir. `0` uygulamayı kapatır.
+## Örnek kullanım
+
+1. Menüde `2` ile `yumurta` malzemesini ekle. Aynı seçeneği kullanarak `tuz` malzemesini ekle.
+2. `3` ile tarif adını `Omlet`, malzemelerini `yumurta, tuz` olarak gir.
+3. `1` ile elindeki malzemeler olarak `yumurta, tuz` yaz. Uygulama `Omlet (yumurta, tuz)` satırını gösterir. Yalnızca `yumurta` ile bu tarif önerilmez.
+4. `4` tarifleri, `5` kayıtlı malzemeleri ada göre sıralar. `6` her malzemenin kaç tarifte yer aldığını gösterir. `0` uygulamayı kapatır.
+
+İlk açılışta kayıt listeleri boştur. Uygulama kayıtları çalışma klasörüne göre `veri/Malzeme.json` ve `veri/Tarif.json` dosyalarında saklar. Tarifte kullanılacak malzeme adlarının önce kaydedilmesi gerekir. Malzeme adları baştaki ve sondaki boşluklardan arındırılır ve büyük-küçük harf farkı olmadan karşılaştırılır.
 
 ## Proje yapısı
 
 | Proje | Görevi |
 | --- | --- |
-| `Cekirdek` | Tarif ve malzeme kayıtları ile eşleştirme kuralı |
-| `Altyapi` | Şablondaki JSON dosya deposu |
-| `Uygulama` | Konsol menüsü ve bağımlılık kayıtları |
-| `Testler` | Şablon testleri ve tarif eşleştirme testleri |
+| `Cekirdek` | Tarif ve malzeme kayıtları, doğrulama, öneri ve LINQ raporları |
+| `Altyapi` | Tarif ve malzemeler için ortak JSON depo uygulaması |
+| `Uygulama` | Konsol menüsü, yapılandırma ve bağımlılık kayıtları |
+| `Testler` | 17 proje testi ve 5 şablon testi |
+
+`TarifServisi` iki kayıt türüne `IDepo<T>` üzerinden erişir. Depo çağrıları asenkrondur ve iptal isteği depoya iletilir. Boş ad, yinelenen kayıt, kayıtsız malzeme ve sınırı aşan tarif gibi hatalar `Sonuc<T>` ile menüye döner. Başarıyla saklanan tarif için servis `TarifEklendi` olayını yayımlar ve menü kullanıcıya bildirim gösterir.
+
+`src/Uygulama/appsettings.json` içindeki `Tarif:EnFazlaMalzeme` ayarı, bir tarife eklenebilecek farklı malzeme sayısını belirler. Varsayılan sınır 12’dir.
 
 Yapay zekâ kullanım kaydı [YAPAY-ZEKA.md](YAPAY-ZEKA.md) dosyasında yer alır.

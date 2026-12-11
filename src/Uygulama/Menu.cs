@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Cekirdek;
 using Microsoft.Extensions.Logging;
 
@@ -5,52 +6,128 @@ namespace Uygulama;
 
 public sealed class Menu(TarifServisi tarifServisi, ILogger<Menu> gunluk)
 {
-    public void Calistir(CancellationToken iptal)
+    public async Task CalistirAsync(CancellationToken iptal)
     {
-        gunluk.LogInformation("Uygulama başladı");
-
-        while (!iptal.IsCancellationRequested)
+        tarifServisi.TarifEklendi += TarifEklendiginde;
+        try
         {
-            Console.WriteLine();
-            Console.WriteLine("1) Elimdeki malzemelerle yapılabilecek tarifleri göster");
-            Console.WriteLine("0) Çıkış");
-            Console.Write("Seçiminiz: ");
-
-            string? secim = Console.ReadLine()?.Trim();
-            if (secim is null or "0")
-                break;
-
-            switch (secim)
+            while (!iptal.IsCancellationRequested)
             {
-                case "1":
-                    TarifleriGoster();
-                    break;
-                default:
-                    Console.WriteLine("Geçersiz seçim.");
-                    break;
+                Console.WriteLine("""
+
+                    1) Eldeki malzemelerle yapılabilecek tarifleri göster
+                    2) Malzeme ekle
+                    3) Tarif ekle
+                    4) Tarifleri ada göre listele
+                    5) Kayıtlı malzemeleri listele
+                    6) Malzeme kullanım raporu
+                    0) Çıkış
+                    """);
+
+                string? secim = await GirdiOkuAsync("Seçiminiz: ", iptal);
+                if (secim is null or "0")
+                    return;
+
+                try
+                {
+                    await SecimiUygulaAsync(secim, iptal);
+                }
+                catch (Exception hata) when (hata is IOException or UnauthorizedAccessException or JsonException)
+                {
+                    gunluk.LogError(hata, "JSON deposu işlemi tamamlanamadı");
+                    Console.WriteLine("Veri dosyasına erişilemedi veya dosya okunamadı.");
+                }
             }
         }
-
-        gunluk.LogInformation("Uygulama kapanıyor");
+        catch (OperationCanceledException) when (iptal.IsCancellationRequested)
+        {
+            Console.WriteLine("İşlem iptal edildi.");
+        }
+        finally
+        {
+            tarifServisi.TarifEklendi -= TarifEklendiginde;
+        }
     }
 
-    private void TarifleriGoster()
+    private async Task SecimiUygulaAsync(string secim, CancellationToken iptal)
     {
-        Console.Write("Malzemeleri virgülle ayırarak yazın: ");
-        string? girdi = Console.ReadLine();
-        if (girdi is null)
-            return;
-
-        string[] malzemeler = girdi.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        IReadOnlyList<Tarif> tarifler = tarifServisi.YapilabilirTarifleriBul(malzemeler);
-
-        if (tarifler.Count == 0)
+        switch (secim)
         {
-            Console.WriteLine("Bu malzemelerle yapılabilecek tarif bulunamadı.");
-            return;
+            case "1":
+                string? girdi = await GirdiOkuAsync("Eldeki malzemeler (virgülle ayırın): ", iptal);
+                if (girdi is not null)
+                    ListeYaz(await tarifServisi.YapilabilirTarifleriBulAsync(girdi.Split(','), iptal),
+                        TarifSatiri, "Bu malzemelerle yapılabilecek tarif bulunamadı.");
+                break;
+            case "2":
+                string? malzemeAdi = await GirdiOkuAsync("Malzeme adı: ", iptal);
+                if (malzemeAdi is not null)
+                    SonucuYaz(await tarifServisi.MalzemeEkleAsync(malzemeAdi, iptal), "Malzeme kaydedildi.");
+                break;
+            case "3":
+                await TarifEkleAsync(iptal);
+                break;
+            case "4":
+                ListeYaz(await tarifServisi.TarifleriListeleAsync(iptal), TarifSatiri, "Kayıtlı tarif yok.");
+                break;
+            case "5":
+                ListeYaz(await tarifServisi.MalzemeleriListeleAsync(iptal),
+                    malzeme => malzeme.Ad, "Kayıtlı malzeme yok.");
+                break;
+            case "6":
+                ListeYaz(await tarifServisi.MalzemeKullanimiAsync(iptal),
+                    kullanim => $"{kullanim.Ad}: {kullanim.TarifSayisi} tarif", "Rapor için kayıtlı tarif yok.");
+                break;
+            default:
+                Console.WriteLine("Geçersiz seçim.");
+                break;
         }
+    }
 
-        foreach (Tarif tarif in tarifler)
-            Console.WriteLine(tarif.Ad);
+    private async Task TarifEkleAsync(CancellationToken iptal)
+    {
+        string? ad = await GirdiOkuAsync("Tarif adı: ", iptal);
+        if (ad is null)
+            return;
+
+        string? malzemeler = await GirdiOkuAsync("Gerekli malzemeler (virgülle ayırın): ", iptal);
+        if (malzemeler is not null)
+            SonucuYaz(await tarifServisi.TarifEkleAsync(ad, malzemeler.Split(','), iptal), "Tarif kaydedildi.");
+    }
+
+    private static async Task<string?> GirdiOkuAsync(string istem, CancellationToken iptal)
+    {
+        Console.Write(istem);
+        return (await Console.In.ReadLineAsync(iptal))?.Trim();
+    }
+
+    private static void SonucuYaz<T>(Sonuc<T> sonuc, string basariMesaji)
+    {
+        string mesaj = sonuc switch
+        {
+            Basarili<T> => basariMesaji,
+            Hatali<T> { Neden: var neden } => neden,
+            _ => throw new InvalidOperationException("Bilinmeyen işlem sonucu."),
+        };
+        Console.WriteLine(mesaj);
+    }
+
+    private static void ListeYaz<T>(IReadOnlyList<T> kayitlar, Func<T, string> satir, string bosMesaji)
+    {
+        if (kayitlar.Count == 0)
+            Console.WriteLine(bosMesaji);
+
+        foreach (T kayit in kayitlar)
+            Console.WriteLine(satir(kayit));
+    }
+
+    private static string TarifSatiri(Tarif tarif)
+    {
+        return $"{tarif.Ad} ({string.Join(", ", tarif.GerekliMalzemeler.Select(malzeme => malzeme.Ad))})";
+    }
+
+    private static void TarifEklendiginde(Tarif tarif)
+    {
+        Console.WriteLine($"Yeni tarif önerilerde kullanılabilir: {tarif.Ad}");
     }
 }
