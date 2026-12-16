@@ -33,10 +33,22 @@ dotnet run --project src/Uygulama
 | `Cekirdek` | Tarif ve malzeme kayıtları, doğrulama, öneri ve LINQ raporları |
 | `Altyapi` | Tarif ve malzemeler için ortak JSON depo uygulaması |
 | `Uygulama` | Konsol menüsü, yapılandırma ve bağımlılık kayıtları |
-| `Testler` | 21 proje testi ve 5 şablon testi |
+| `Testler` | 22 proje testi ve 5 şablon testi |
 
 `TarifServisi` iki kayıt türüne `IDepo<T>` üzerinden erişir. Depo çağrıları asenkrondur ve iptal isteği depoya iletilir. Boş ad, yinelenen kayıt, kayıtsız malzeme ve sınırı aşan tarif gibi hatalar `Sonuc<T>` ile menüye döner. Başarıyla saklanan tarif için servis `TarifEklendi` olayını yayımlar ve menü kullanıcıya bildirim gösterir.
 
 `src/Uygulama/appsettings.json` içindeki `Tarif:EnFazlaMalzeme` ayarı, bir tarife eklenebilecek farklı malzeme sayısını belirler. Varsayılan sınır 12’dir.
 
 Yapay zekâ kullanım kaydı [YAPAY-ZEKA.md](YAPAY-ZEKA.md) dosyasında yer alır.
+
+## Artı puan
+
+14. hafta kapsamında menüdeki 6. seçeneğin bellek kullanımını iyileştirdim.
+`TarifServisi.MalzemeKullanimiAsync` eskiden her tarif için ayrı bir küme oluşturuyor ve tüm kullanımları grupluyordu.
+Yeni sürüm bir sözlükte sayıları tutuyor ve her tarif için aynı kümeyi temizleyip yeniden kullanıyor.
+
+Aşağıdaki komut 1.000 tarifle eski ve yeni raporu karşılaştırır. Test, iki yöntemi ısıttıktan sonra aynı iş parçacığında ayrılan baytları ölçer. JSON okuma ölçüme dahil değildir. Sonuçlar farklıysa veya yeni yöntem daha az bellek ayırmazsa test başarısız olur. Ayrıntılı çıktıda iki bayt değerini görebilirsiniz.
+
+```powershell
+dotnet test --filter "FullyQualifiedName~Rapor_ayni_sonucla" --logger "console;verbosity=detailed"
+```
