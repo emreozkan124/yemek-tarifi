@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -9,7 +10,7 @@ public sealed class TarifServisi(
     IOptions<TarifAyarlari> ayarlar,
     ILogger<TarifServisi> gunluk) : IDisposable
 {
-    private static readonly StringComparer AdKarsilastirici = StringComparer.OrdinalIgnoreCase;
+    private static readonly StringComparer AdKarsilastirici = StringComparer.Create(CultureInfo.GetCultureInfo("tr-TR"), ignoreCase: true);
     private readonly SemaphoreSlim yazmaKilidi = new(1);
 
     public event Action<Tarif>? TarifEklendi;
@@ -20,6 +21,9 @@ public sealed class TarifServisi(
         ad = ad.Trim();
         if (ad.Length == 0)
             return new Hatali<Malzeme>("Malzeme adı boş olamaz.");
+
+        if (ad.Contains(','))
+            return new Hatali<Malzeme>("Malzeme adında virgül kullanılamaz. Her malzemeyi ayrı kaydedin.");
 
         await yazmaKilidi.WaitAsync(iptal);
         try
@@ -66,12 +70,12 @@ public sealed class TarifServisi(
                 return new Hatali<Tarif>("Bu tarif zaten kayıtlı.");
 
             var malzemeler = await malzemeDeposu.OkuAsync(iptal);
-            var kayitliMalzemeler = malzemeler.ToDictionary(malzeme => malzeme.Ad, AdKarsilastirici);
-            var eksikAdlar = malzemeAdlari.Where(istenenAd => !kayitliMalzemeler.ContainsKey(istenenAd)).ToArray();
+            var kayitliMalzemeler = malzemeler.ToLookup(malzeme => malzeme.Ad, AdKarsilastirici);
+            var eksikAdlar = malzemeAdlari.Where(istenenAd => !kayitliMalzemeler.Contains(istenenAd)).ToArray();
             if (eksikAdlar.Length > 0)
                 return new Hatali<Tarif>($"Önce bu malzemeleri kaydedin: {string.Join(", ", eksikAdlar)}.");
 
-            yeniTarif = new Tarif(ad, malzemeAdlari.Select(istenenAd => kayitliMalzemeler[istenenAd]).ToArray());
+            yeniTarif = new Tarif(ad, malzemeAdlari.Select(istenenAd => kayitliMalzemeler[istenenAd].First()).ToArray());
             await tarifDeposu.YazAsync([.. tarifler, yeniTarif], iptal);
         }
         finally
@@ -110,10 +114,14 @@ public sealed class TarifServisi(
     public async Task<IReadOnlyList<MalzemeKullanim>> MalzemeKullanimiAsync(CancellationToken iptal = default)
     {
         var tarifler = await tarifDeposu.OkuAsync(iptal);
-        return tarifler
+        var malzemeler = await malzemeDeposu.OkuAsync(iptal);
+        var kullanimlar = tarifler
             .SelectMany(tarif => tarif.GerekliMalzemeler.Select(malzeme => malzeme.Ad).Distinct(AdKarsilastirici))
-            .GroupBy(ad => ad, AdKarsilastirici)
-            .Select(grup => new MalzemeKullanim(grup.Key, grup.Count()))
+            .ToLookup(ad => ad, AdKarsilastirici);
+
+        return malzemeler.Select(malzeme => malzeme.Ad)
+            .Distinct(AdKarsilastirici)
+            .Select(ad => new MalzemeKullanim(ad, kullanimlar[ad].Count()))
             .OrderByDescending(kullanim => kullanim.TarifSayisi)
             .ThenBy(kullanim => kullanim.Ad, AdKarsilastirici)
             .ToArray();

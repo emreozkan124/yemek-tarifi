@@ -76,7 +76,7 @@ public sealed class Menu(TarifServisi tarifServisi, ILogger<Menu> gunluk)
                 break;
             case "6":
                 ListeYaz(await tarifServisi.MalzemeKullanimiAsync(iptal),
-                    kullanim => $"{kullanim.Ad}: {kullanim.TarifSayisi} tarif", "Rapor için kayıtlı tarif yok.");
+                    kullanim => $"{kullanim.Ad}: {kullanim.TarifSayisi} tarif", "Kayıtlı malzeme yok.");
                 break;
             default:
                 Console.WriteLine("Geçersiz seçim.");

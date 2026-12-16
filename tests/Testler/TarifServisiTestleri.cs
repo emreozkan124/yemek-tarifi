@@ -169,6 +169,40 @@ public sealed class TarifServisiTestleri : IDisposable
             () => servis.TarifleriListeleAsync(kaynak.Token));
     }
 
+    [Fact]
+    public async Task Virgullu_malzeme_reddedilir_ve_depo_degismez()
+    {
+        var sonuc = await servis.MalzemeEkleAsync("tuz, biber", Iptal);
+
+        Assert.IsType<Hatali<Malzeme>>(sonuc);
+        Assert.Equal(4, malzemeler.Kayitlar.Count);
+    }
+
+    [Fact]
+    public async Task Turkce_buyuk_harflerle_peynirli_tost_bulunur()
+    {
+        var sonuc = await servis.YapilabilirTarifleriBulAsync(["PEYNİR", "EKMEK"], Iptal);
+
+        Assert.Equal("Peynirli tost", Assert.Single(sonuc).Ad);
+    }
+
+    [Fact]
+    public async Task Ispanak_noktasiz_i_ile_tekrar_kaydedilemez()
+    {
+        Assert.IsType<Basarili<Malzeme>>(await servis.MalzemeEkleAsync("ıspanak", Iptal));
+        Assert.IsType<Hatali<Malzeme>>(await servis.MalzemeEkleAsync("ISPANAK", Iptal));
+    }
+
+    [Fact]
+    public async Task Kullanilmayan_malzeme_raporda_sifir_ile_gosterilir()
+    {
+        await servis.MalzemeEkleAsync("biber", Iptal);
+
+        var rapor = await servis.MalzemeKullanimiAsync(Iptal);
+
+        Assert.Contains(new MalzemeKullanim("biber", 0), rapor);
+    }
+
     public void Dispose() => servis.Dispose();
 
     private sealed class BellekDeposu<T> : IDepo<T>
