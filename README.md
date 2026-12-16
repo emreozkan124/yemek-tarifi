@@ -24,7 +24,7 @@ dotnet run --project src/Uygulama
 3. `1` ile elindeki malzemeler olarak `yumurta, tuz` yaz. Uygulama `Omlet (yumurta, tuz)` satırını gösterir. Yalnızca `yumurta` ile bu tarif önerilmez.
 4. `4` tarifleri, `5` kayıtlı malzemeleri ada göre sıralar. `6` her malzemenin kaç tarifte yer aldığını gösterir. `0` uygulamayı kapatır.
 
-İlk açılışta kayıt listeleri boştur. Uygulama kayıtları çalışma klasörüne göre `veri/Malzeme.json` ve `veri/Tarif.json` dosyalarında saklar. Tarifte kullanılacak malzeme adlarının önce kaydedilmesi gerekir. Malzeme adları baştaki ve sondaki boşluklardan arındırılır ve büyük-küçük harf farkı olmadan karşılaştırılır.
+İlk açılışta kayıt listeleri boştur. Uygulama kayıtları çalışma klasörüne göre `veri/Malzeme.json` ve `veri/Tarif.json` dosyalarında saklar. Tarifte kullanılacak malzeme adlarının önce kaydedilmesi gerekir. Malzeme adları baştaki ve sondaki boşluklardan arındırılır ve Türkçe büyük-küçük harf kurallarına göre karşılaştırılır. Örneğin `PEYNİR` ile `peynir` eşleşir. Virgül liste ayırıcıdır. Her malzemeyi ayrı kaydet. Kullanılmayan malzemeler raporda 0 tarif olarak görünür.
 
 ## Proje yapısı
 
@@ -33,7 +33,7 @@ dotnet run --project src/Uygulama
 | `Cekirdek` | Tarif ve malzeme kayıtları, doğrulama, öneri ve LINQ raporları |
 | `Altyapi` | Tarif ve malzemeler için ortak JSON depo uygulaması |
 | `Uygulama` | Konsol menüsü, yapılandırma ve bağımlılık kayıtları |
-| `Testler` | 17 proje testi ve 5 şablon testi |
+| `Testler` | 21 proje testi ve 5 şablon testi |
 
 `TarifServisi` iki kayıt türüne `IDepo<T>` üzerinden erişir. Depo çağrıları asenkrondur ve iptal isteği depoya iletilir. Boş ad, yinelenen kayıt, kayıtsız malzeme ve sınırı aşan tarif gibi hatalar `Sonuc<T>` ile menüye döner. Başarıyla saklanan tarif için servis `TarifEklendi` olayını yayımlar ve menü kullanıcıya bildirim gösterir.
 
