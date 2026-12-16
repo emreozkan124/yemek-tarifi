@@ -10,8 +10,11 @@ public sealed class TarifServisiTestleri : IDisposable
     private readonly BellekDeposu<Malzeme> malzemeler = new();
     private readonly TarifServisi servis;
 
-    public TarifServisiTestleri()
+    private readonly Xunit.Abstractions.ITestOutputHelper cikti;
+
+    public TarifServisiTestleri(Xunit.Abstractions.ITestOutputHelper cikti)
     {
+        this.cikti = cikti;
         malzemeler.Kayitlar = [new("yumurta"), new("tuz"), new("ekmek"), new("peynir")];
         tarifler.Kayitlar = [new("Omlet", [new("yumurta"), new("tuz")]), new("Peynirli tost", [new("ekmek"), new("peynir")])];
         servis = new TarifServisi(tarifler, malzemeler,
@@ -201,6 +204,48 @@ public sealed class TarifServisiTestleri : IDisposable
         var rapor = await servis.MalzemeKullanimiAsync(Iptal);
 
         Assert.Contains(new MalzemeKullanim("biber", 0), rapor);
+    }
+
+    [Fact]
+    public async Task Rapor_ayni_sonucla_daha_az_bellek_ayirir()
+    {
+        tarifler.Kayitlar = Enumerable.Range(1, 1000)
+            .Select(i => new Tarif($"Tarif {i}", [new("peynir"), new("PEYNİR"), new("ekmek")]))
+            .ToArray();
+
+        // BellekDeposu tamamlanmış Task döndürür. Ölçüm boyunca iş parçacığı değişmez.
+        _ = EskiRapor();
+        _ = await servis.MalzemeKullanimiAsync(Iptal);
+
+        long baslangic = GC.GetAllocatedBytesForCurrentThread();
+        var eski = EskiRapor();
+        long once = GC.GetAllocatedBytesForCurrentThread() - baslangic;
+
+        baslangic = GC.GetAllocatedBytesForCurrentThread();
+        var yeni = await servis.MalzemeKullanimiAsync(Iptal);
+        long sonra = GC.GetAllocatedBytesForCurrentThread() - baslangic;
+
+        cikti.WriteLine($"Önce {once} bayt, sonra {sonra} bayt.");
+        Assert.Equal<MalzemeKullanim>(eski, yeni);
+        Assert.Contains(new MalzemeKullanim("peynir", 1000), yeni);
+        Assert.True(sonra < once, $"Önce {once}, sonra {sonra} bayt.");
+    }
+
+    private static readonly StringComparer Karsilastirici = StringComparer.Create(
+        System.Globalization.CultureInfo.GetCultureInfo("tr-TR"), ignoreCase: true);
+
+    private MalzemeKullanim[] EskiRapor()
+    {
+        var kullanimlar = tarifler.Kayitlar
+            .SelectMany(tarif => tarif.GerekliMalzemeler.Select(malzeme => malzeme.Ad).Distinct(Karsilastirici))
+            .ToLookup(ad => ad, Karsilastirici);
+
+        return malzemeler.Kayitlar.Select(malzeme => malzeme.Ad)
+            .Distinct(Karsilastirici)
+            .Select(ad => new MalzemeKullanim(ad, kullanimlar[ad].Count()))
+            .OrderByDescending(kullanim => kullanim.TarifSayisi)
+            .ThenBy(kullanim => kullanim.Ad, Karsilastirici)
+            .ToArray();
     }
 
     public void Dispose() => servis.Dispose();

@@ -115,13 +115,24 @@ public sealed class TarifServisi(
     {
         var tarifler = await tarifDeposu.OkuAsync(iptal);
         var malzemeler = await malzemeDeposu.OkuAsync(iptal);
-        var kullanimlar = tarifler
-            .SelectMany(tarif => tarif.GerekliMalzemeler.Select(malzeme => malzeme.Ad).Distinct(AdKarsilastirici))
-            .ToLookup(ad => ad, AdKarsilastirici);
+        var sayilar = new Dictionary<string, int>(AdKarsilastirici);
+        foreach (var malzeme in malzemeler)
+            sayilar.TryAdd(malzeme.Ad, 0);
 
-        return malzemeler.Select(malzeme => malzeme.Ad)
-            .Distinct(AdKarsilastirici)
-            .Select(ad => new MalzemeKullanim(ad, kullanimlar[ad].Count()))
+        // Her tarifte aynı malzeme en fazla bir kez sayılır.
+        var gorulenler = new HashSet<string>(AdKarsilastirici);
+        foreach (var tarif in tarifler)
+        {
+            iptal.ThrowIfCancellationRequested();
+            gorulenler.Clear();
+            foreach (var malzeme in tarif.GerekliMalzemeler)
+            {
+                if (gorulenler.Add(malzeme.Ad) && sayilar.TryGetValue(malzeme.Ad, out int sayi))
+                    sayilar[malzeme.Ad] = sayi + 1;
+            }
+        }
+
+        return sayilar.Select(cift => new MalzemeKullanim(cift.Key, cift.Value))
             .OrderByDescending(kullanim => kullanim.TarifSayisi)
             .ThenBy(kullanim => kullanim.Ad, AdKarsilastirici)
             .ToArray();
